@@ -12975,6 +12975,12 @@ fe_lla_error_t stid135_set_bbframe_output(struct stv* state)
 	error |= ChipSetField(handle, FLD_FC8CODEW_DVBSX_PKTDELIN_BBHCTRL2_FORCE_MATYPEMSB(demod), 1);
 	state_dprintk("force_matypemsb set to 1");
 	error |= (ChipSetField(state->chip->ip.handle_demod, FLD_FC8CODEW_DVBSX_PKTDELIN_PDELCTRL2_FRAME_MODE(demod), 1));
+	/* The automatic output speed set for a transport stream is not enough for
+	   its frames in MPEG packets (8 of the 188 bytes of a packet are no frame
+	   data): with full frames packets are dropped. Manual speed, as for a
+	   generic stream in frame mode; the next tuning sets it anew */
+	error |= ChipSetField(handle, FLD_FC8CODEW_DVBSX_HWARE_TSCFG1_TSFIFO_MANSPEED(demod), 3);
+	error |= ChipSetOneRegister(handle, (u16)REG_RC8CODEW_DVBSX_HWARE_TSSPEED(demod), 0x18);
 
 	state_dprintk("set BBFRAME mode: error=%d", error);
 	state->signal_info.bbframes_on = true;
